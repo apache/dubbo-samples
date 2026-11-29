@@ -22,8 +22,13 @@ RUN if [ -n "$DEBIAN_MIRROR" ]; then \
   sed -i "s@http://security.debian.org@${DEBIAN_MIRROR}@g" /etc/apt/sources.list && \
   cat /etc/apt/sources.list ; fi
 
-RUN apt-get update && \
-  apt-get install -y telnet && \
+RUN find /etc/apt -maxdepth 2 -type f \( -name '*.list' -o -name '*.sources' \) \
+    -exec sed -i \
+      -e 's@http://archive.ubuntu.com/ubuntu@https://azure.archive.ubuntu.com/ubuntu@g' \
+      -e 's@http://security.ubuntu.com/ubuntu@https://azure.archive.ubuntu.com/ubuntu@g' \
+      -e 's@http://ports.ubuntu.com@https://ports.ubuntu.com@g' {} + && \
+  apt-get -o Acquire::Retries=3 -o APT::Update::Error-Mode=any update && \
+  apt-get -o Acquire::Retries=3 install -y telnet && \
   rm -rf /var/lib/apt/lists/*
 
 VOLUME /usr/local/dubbo/app /usr/local/dubbo/logs

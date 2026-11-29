@@ -1,5 +1,7 @@
 #!/bin/bash
 
+set -e
+
 # Use mirror:
 # DEBIAN_MIRROR=http://mirrors.aliyun.com ./build-test-image.sh
 
