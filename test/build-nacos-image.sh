@@ -1,13 +1,15 @@
 #!/bin/bash
 
-mkdir nacos-mysql
+set -e
 
-#curl -o nacos-mysql/Dockerfile https://raw.githubusercontent.com/nacos-group/nacos-docker/master/example/image/mysql/5.7/Dockerfile
+mkdir -p nacos-mysql
+curl --fail --silent --show-error --location --retry 3 \
+    --output nacos-mysql/nacos-mysql.sql \
+    https://raw.githubusercontent.com/alibaba/nacos/2.5.1/distribution/conf/mysql-schema.sql
 
-#Since mysql-schema.sql is not found at https://raw.githubusercontent.com, we add it from github.com:
 cat > nacos-mysql/Dockerfile << EOF
 FROM mysql:5.7.40
-ADD https://github.com/alibaba/nacos/blob/master/distribution/conf/mysql-schema.sql /docker-entrypoint-initdb.d/nacos-mysql.sql
+COPY nacos-mysql.sql /docker-entrypoint-initdb.d/nacos-mysql.sql
 RUN chown -R mysql:mysql /docker-entrypoint-initdb.d/nacos-mysql.sql
 EXPOSE 3306
 CMD ["mysqld", "--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
