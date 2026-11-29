@@ -41,7 +41,6 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicReference;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -472,20 +471,12 @@ public class BackpressureIT {
         final AtomicBoolean sendCompleted = new AtomicBoolean(false);
         final byte[] data = new byte[1024];
 
-        // Use AtomicReference to access the request stream from the onReadyHandler
-        final AtomicReference<ClientCallStreamObserver<DataChunk>> requestStreamRef = new AtomicReference<>();
-
         // Use ClientResponseObserver to configure backpressure BEFORE the stream starts ()
         ClientResponseObserver<DataChunk, DataChunk> responseObserver =
                 new ClientResponseObserver<DataChunk, DataChunk>() {
             @Override
             public void beforeStart(ClientCallStreamObserver<DataChunk> requestStream) {
-                requestStreamRef.set(requestStream);
-
-                // Disable auto flow control for manual send control
-                requestStream.disableAutoFlowControl();
-
-                // Set onReadyHandler BEFORE the stream starts
+                // Keep automatic response demand while controlling sends through onReady.
                 requestStream.setOnReadyHandler(() -> {
                     LOGGER.info("[BiStream-OnReady] onReadyHandler triggered, isReady={}, sent={}",
                             requestStream.isReady(), sent.get());
@@ -533,7 +524,7 @@ public class BackpressureIT {
         boolean completed = latch.await(60, TimeUnit.SECONDS);
         Assert.assertTrue("BiStream should complete within timeout", completed);
         Assert.assertEquals("Should send all chunks", sendCount, sent.get());
-        Assert.assertTrue("Should receive response chunks", received.get() > 0);
+        Assert.assertEquals("Should receive all response chunks", sendCount, received.get());
         LOGGER.info("✅ BiStream with onReadyHandler test passed! sent={}, received={}",
                 sent.get(), received.get());
     }
@@ -645,16 +636,9 @@ public class BackpressureIT {
         // Use ClientResponseObserver to configure client-side send backpressure
         ClientResponseObserver<DataChunk, DataChunk> responseObserver =
                 new ClientResponseObserver<DataChunk, DataChunk>() {
-            private ClientCallStreamObserver<DataChunk> requestStream;
-
             @Override
             public void beforeStart(ClientCallStreamObserver<DataChunk> requestStream) {
-                this.requestStream = requestStream;
-
-                // Disable auto flow control for manual send control
-                requestStream.disableAutoFlowControl();
-
-                // Set onReadyHandler for client-side send backpressure
+                // Keep automatic response demand while controlling sends through onReady.
                 requestStream.setOnReadyHandler(() -> {
                     LOGGER.info("[BiStream-ServerFullBackpressure] Client onReadyHandler triggered, isReady={}, sent={}",
                             requestStream.isReady(), sent.get());
@@ -702,7 +686,7 @@ public class BackpressureIT {
         boolean completed = latch.await(60, TimeUnit.SECONDS);
         Assert.assertTrue("BiStream should complete within timeout", completed);
         Assert.assertEquals("Should send all chunks", sendCount, sent.get());
-        Assert.assertTrue("Should receive response chunks", received.get() > 0);
+        Assert.assertEquals("Should receive all response chunks", sendCount, received.get());
         LOGGER.info("✅ BiStream with server full backpressure test passed! sent={}, received={}",
                 sent.get(), received.get());
     }
