@@ -102,7 +102,7 @@ git clone https://github.com/apache/dubbo-samples.git
 ```
 
 ### Build Dubbo Tengine Sample
-depend on ```maven``` and ```jdk8```
+depend on ```maven``` and ```jdk17```
 
 ```
 cd ./dubbo-samples/dubbo-samples-tengine
@@ -119,19 +119,19 @@ wget http://repos.fedorapeople.org/repos/dchen/apache-maven/epel-apache-maven.re
 sudo yum -y install apache-maven
 
 
-sudo yum install java-1.8.0-openjdk-devel
+sudo yum install java-17-openjdk-devel
 ```
 
 Ubuntu maybe need
 ```
 sudo apt install maven
-sudo apt install openjdk-8-jdk-devel
+sudo apt install openjdk-17-jdk
 
 #some times
 sudo apt-get install software-properties-common
 sudo add-apt-repository ppa:openjdk-r/ppa
 sudo apt-get update
-sudo apt-get install openjdk-8-jdk
+sudo apt-get install openjdk-17-jdk
 sudo update-alternatives --config java
 ```
 
