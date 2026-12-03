@@ -29,12 +29,12 @@
     <artifactId>dubbo-samples-resilience4j-springboot2</artifactId>
 
     <properties>
-        <maven.compiler.source>1.8</maven.compiler.source>
-        <maven.compiler.target>1.8</maven.compiler.target>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
         <dubbo.version>3.3.1</dubbo.version>
-        <spring-boot.version>2.7.8</spring-boot.version>
+        <spring-boot.version>3.2.3</spring-boot.version>
         <zookeeper.version>3.8.3</zookeeper.version>
         <curator.version>4.3.0</curator.version>
         <resteasy.version>3.0.19.Final</resteasy.version>
