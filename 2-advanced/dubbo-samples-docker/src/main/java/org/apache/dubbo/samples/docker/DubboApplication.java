@@ -18,6 +18,7 @@
  */
 package org.apache.dubbo.samples.docker;
 
+import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.annotation.ImportResource;
@@ -29,7 +30,7 @@ import java.util.concurrent.CountDownLatch;
 public class DubboApplication {
 
     public static void main(String[] args) throws Exception {
-        new SpringApplicationBuilder(DubboApplication.class).web(false).run(args);
+        new SpringApplicationBuilder(DubboApplication.class).web(WebApplicationType.NONE).run(args);
         System.out.println("dubbo service started");
         new CountDownLatch(1).await();
     }
