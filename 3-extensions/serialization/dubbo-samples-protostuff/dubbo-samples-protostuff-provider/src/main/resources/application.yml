@@ -14,7 +14,7 @@
 # limitations under the License.
 
 logging:
-  config: classpath:logback.xml
+  config: classpath:log4j2.xml
 
 dubbo:
   application:
